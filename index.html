@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>麻雀点数計算フロー</title>
+<meta name="claude:search" content="リーチ麻雀の点数を出すためのフローチャート。上から順に「満貫以上か」「チートイツか」「ピンフか」をたどり、符と翻から子と親の点数を引ける。符の数え方の表と、符×翻の点数早見表、満貫以上の表がまとまっている。スマホで卓に置いて見る点数表、点数計算表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1512);--ink:light-dark(#14201b,#e9efeb);--mute:light-dark(#5d6b65,#9bada5);
+--felt:#0e5a3c;--felt2:light-dark(#e6f1ec,#12261e);--cell:light-dark(#f4f7f5,#13201a);--line:light-dark(#d5dfda,#26382f);
+--red:light-dark(#c62d24,#ff6a5e);--redbg:light-dark(#fdecea,#2c1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:880px;margin:0 auto}
+header{background:var(--felt);color:#fff;padding-top:28px;padding-bottom:22px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 8px;font-weight:900}
+header p{margin:0;color:#d8ebe2}
+.bar{position:sticky;top:0;z-index:5;background:var(--felt);color:#fff;padding-top:8px;padding-bottom:10px;border-bottom:1px solid #0a4530}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:#0a4530;border-radius:999px;padding:3px}
+.seg button{font:inherit;font-weight:700;border:0;border-radius:999px;min-width:72px;min-height:40px;padding:0 16px;background:transparent;color:#cfe6db;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--felt)}
+.seg button:focus-visible,.jump a:focus-visible{outline:3px solid #ffd35c;outline-offset:2px}
+.jump{display:flex;gap:6px;flex-wrap:wrap}
+.jump a{color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:8px 10px;border-radius:8px;background:#0a4530}
+main{padding-top:24px;padding-bottom:48px}
+.step{display:grid;gap:12px}
+@media(min-width:760px){.step{grid-template-columns:220px minmax(0,1fr);align-items:start}}
+.q{background:var(--felt);color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.q .n{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--felt);display:grid;place-items:center;font-weight:900}
+.q h2{margin:0;font-size:22px;line-height:1.2}
+.q small{display:block;font-size:14px;font-weight:500;color:#cfe6db;margin-top:2px}
+.yes{border:2px solid var(--felt);border-radius:16px;padding:14px;background:var(--bg)}
+.tag{display:inline-block;font-weight:900;color:#fff;background:var(--red);border-radius:6px;padding:1px 10px;margin-bottom:8px;font-size:15px}
+.yes h3{display:inline;margin:0 0 0 8px;font-size:18px}
+.yes p{margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.no{display:flex;flex-direction:column;align-items:center;padding:6px 0;color:var(--mute);font-weight:700;font-size:15px}
+.no::before{content:"";width:3px;height:22px;background:var(--felt)}
+.no::after{content:"";border:9px solid transparent;border-top:11px solid var(--felt);border-bottom:0}
+@media(min-width:760px){.no{width:220px}}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 5px;border-radius:7px;text-align:center;white-space:nowrap}
+thead th{font-size:14px;color:var(--mute);font-weight:700}
+tbody th{background:var(--felt2);font-size:15px;text-align:left;padding-left:8px}
+tbody th small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+td{background:var(--cell)}
+td b{display:block;font-size:17px;font-weight:900}
+td i{display:block;font-style:normal;font-size:14px;color:var(--mute)}
+td.solo b,td.solo i{font-size:17px;font-weight:900;color:var(--ink)}
+td.na{color:var(--mute)}
+td.mg{background:var(--redbg)}
+td.mg b,td.mg.solo i{color:var(--red)}
+td em{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--red)}
+tr.hot th{background:var(--felt);color:#fff}
+tr.hot th small{color:#cfe6db}
+.legend{font-size:14px;color:var(--mute);margin:8px 0 0}
+.legend b{color:var(--ink)}
+.short{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.short li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--cell);border-radius:10px;padding:10px 12px}
+.short strong{font-size:20px;font-weight:900;color:var(--felt);white-space:nowrap}
+:root[data-theme=dark] .short strong{color:#6fd3a3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .short strong{color:#6fd3a3}}
+section.blk{margin-top:36px}
+section.blk h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+.mini th,.mini td{white-space:normal}
+.fn{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--mute)}
+.fn p{margin:6px 0}
+.grp{margin-top:14px;background:var(--cell);border-radius:14px;padding:10px 12px}
+.grp h3{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:700}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.grp h3+.r{border-top:0}
+.r span{font-weight:700}
+.r small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.r b{flex:none;font-size:22px;font-weight:900;color:var(--red)}
+.r.z b{color:var(--mute)}
+.men th,.men td{white-space:normal}
+.men td{font-size:20px;font-weight:900;background:var(--bg)}
+.men thead th{font-size:13px;color:var(--ink);line-height:1.25}
+.men thead th small{display:block;font-weight:500;color:var(--mute)}
+.men tbody th{background:var(--felt2);white-space:nowrap}
+.grp .scroll{margin-top:4px}
+.ex{margin-top:14px;border:2px solid var(--felt);border-radius:14px;padding:10px 12px}
+.ex p{margin:2px 0}
+.ex b{display:inline-block;background:var(--felt);color:#fff;border-radius:6px;padding:0 8px;margin-right:8px;font-size:14px}
+.ex .sum{font-size:18px;font-weight:700;margin-bottom:8px}
+.ex .sum:last-child{margin-bottom:0}
+.ex strong{color:var(--red);font-weight:900}
+tbody th{white-space:normal}
+#tMain th{width:4.6em}
+@media(max-width:600px){
+ header{padding-top:18px;padding-bottom:14px}
+ header p{font-size:14px}
+ .bar .wrap{flex-wrap:nowrap}
+ .jump{flex-wrap:nowrap;overflow-x:auto}
+ .jump a{flex:none;padding:8px}
+ .seg button{min-width:56px;padding:0 12px}
+ .q h2{font-size:20px}
+ .yes{padding:12px 10px}
+ .yes h3{display:block;margin:0;font-size:17px}
+ .short strong{font-size:18px}
+}
+@media(max-width:420px){td b{font-size:15px}td i{font-size:13px}th,td{padding:5px 3px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>点数計算フロー</h1>
+<p>上から順に「はい／いいえ」でたどると点数まで行けるよ</p>
+</div></header>
+
+<div class="bar band"><div class="wrap">
+<div class="seg" role="group" aria-label="子か親か">
+<button id="ko" type="button" aria-pressed="true">子</button>
+<button id="oya" type="button" aria-pressed="false">親</button>
+</div>
+<nav class="jump"><a href="#hyo">点数表</a><a href="#fu">符の数え方</a><a href="#man">満貫以上</a></nav>
+</div></div>
+
+<main class="band"><div class="wrap">
+
+<div class="step" id="man">
+<div class="q"><span class="n">1</span><div><h2>5翻以上？</h2><small>ドラ・赤も込みで数える</small></div></div>
+<div class="yes"><span class="tag">はい</span><h3>符はいらない。この表で終わり</h3>
+<div class="scroll"><table><thead><tr><th></th><th>ロン</th><th>ツモ</th></tr></thead><tbody id="tMan"></tbody></table></div>
+<p class="note">4翻でも40符以上、3翻でも70符以上なら満貫。下の点数表で「満貫」と出るよ。</p>
+</div>
+</div>
+<div class="no">いいえ</div>
+
+<div class="step">
+<div class="q"><span class="n">2</span><div><h2>チートイツ？</h2><small>いつでも25符</small></div></div>
+<div class="yes"><span class="tag">はい</span><h3>25符で決まり</h3>
+<div class="scroll"><table class="mini"><thead><tr><th></th><th>1翻</th><th>2翻</th><th>3翻</th><th>4翻</th></tr></thead><tbody id="tChi"></tbody></table></div>
+<p class="note">チートイツだけで2翻なので1翻はない。ツモると3翻以上になるので、2翻のツモもない。</p>
+</div>
+</div>
+<div class="no">いいえ</div>
+
+<div class="step">
+<div class="q"><span class="n">3</span><div><h2>ピンフ？</h2><small>ツモ20符・ロン30符</small></div></div>
+<div class="yes"><span class="tag">はい</span><h3>ツモかロンかで決まり</h3>
+<div class="scroll"><table class="mini"><thead><tr><th></th><th>1翻</th><th>2翻</th><th>3翻</th><th>4翻</th></tr></thead><tbody id="tPin"></tbody></table></div>
+<p class="note">ピンフ＋ツモで2翻なので、ツモの1翻はない。</p>
+</div>
+</div>
+<div class="no">いいえ</div>
+
+<div class="step">
+<div class="q"><span class="n">4</span><div><h2>それ以外</h2><small>ふつうの手</small></div></div>
+<div class="yes"><span class="tag">ここから</span><h3>まずはこの符で点数表へ</h3>
+<ul class="short">
+<li><span>鳴いている／門前でツモ</span><strong>30符</strong></li>
+<li><span>門前でロン</span><strong>40符</strong></li>
+</ul>
+<p class="note">ヤオ九牌の暗刻や槓子があるときだけ、<a href="#fu">符を数えて</a>下の行へずらす。</p>
+</div>
+</div>
+
+<section class="blk" id="hyo">
+<h2>点数表（符 × 翻）</h2>
+<p class="legend">上の数字が<b>ロン</b>、下が<b>ツモ</b>。<span id="lg">子のツモは「子の払い/親の払い」。</span></p>
+<div class="scroll"><table><thead><tr><th>符</th><th>1翻</th><th>2翻</th><th>3翻</th><th>4翻</th></tr></thead><tbody id="tMain"></tbody></table></div>
+<p class="note">切り上げ満貫なしのルール。5翻以上は<a href="#man">満貫以上の表</a>へ。</p>
+</section>
+
+<section class="blk" id="fu">
+<h2>符の数え方</h2>
+<p class="legend">上から順に、当てはまるものだけ足していく。最後に切り上げ。</p>
+
+<div class="grp"><h3>スタート</h3>
+<div class="r"><span>誰でも</span><b>20</b></div></div>
+
+<div class="grp"><h3>あがり方</h3>
+<div class="r"><span>門前でロン</span><b>＋10</b></div>
+<div class="r"><span>ツモ<small>ピンフのツモは足さない</small></span><b>＋2</b></div></div>
+
+<div class="grp"><h3>面子（刻子・槓子1つごと）</h3>
+<div class="scroll"><table class="men"><thead><tr><th></th><th>明刻<small>ポン</small></th><th>暗刻<small>自分で3枚</small></th><th>明槓<small>鳴いた槓</small></th><th>暗槓<small>自分で4枚</small></th></tr></thead>
+<tbody>
+<tr><th>2〜8</th><td>2</td><td>4</td><td>8</td><td>16</td></tr>
+<tr><th>1・9・字</th><td>4</td><td>8</td><td>16</td><td>32</td></tr>
+</tbody></table></div>
+<p class="note">覚え方：2〜8の明刻が2符。暗刻なら×2、槓子なら×4、1・9・字牌なら×2。順子は0。ロンで完成した刻子は明刻あつかい。</p></div>
+
+<div class="grp"><h3>雀頭</h3>
+<div class="r"><span>役牌<small>三元牌・場風・自風</small></span><b>＋2</b></div>
+<div class="r"><span>連風牌<small>ダブ東など</small></span><b>＋4</b></div></div>
+
+<div class="grp"><h3>待ち</h3>
+<div class="r"><span>カンチャン・ペンチャン・単騎</span><b>＋2</b></div>
+<div class="r z"><span>両面・シャンポン</span><b>0</b></div></div>
+
+<div class="grp end"><h3>最後に</h3>
+<div class="r"><span>1の位を切り上げ<small>32→40、42→50</small></span><b>↑</b></div>
+<p class="note">鳴いていて足すものが何もないロン（20符）は30符にする。</p></div>
+
+<div class="ex">
+<p><b>例</b>門前ロン、中の暗刻、カンチャン待ち</p>
+<p class="sum">20 ＋ 10 ＋ 8 ＋ 2 ＝ <strong>40符</strong></p>
+<p><b>例</b>鳴いてツモ、5の明刻</p>
+<p class="sum">20 ＋ 2 ＋ 2 ＝ 24 → <strong>30符</strong></p>
+</div>
+</section>
+
+<div class="fn">
+<p>切り上げ満貫ありのルールなら、4翻30符と3翻60符は満貫（子 8000、親 12000）。</p>
+<p>連風牌の雀頭はルールによって2符のこともある。</p>
+<p>1〜2翻の80符以上はめったに出ないので省いている。</p>
+</div>
+
+</div></main>
+
+<script>
+{
+const M={r:['8000','12000'],t:['2000/4000','4000ALL'],m:1};
+const K={r:['7700','11600'],t:['2000/3900','3900ALL']};
+const c=(r0,r1,t0,t1)=>({r:r0?[r0,r1]:null,t:t0?[t0,t1]:null});
+const T={
+20:[null,c(0,0,'400/700','700ALL'),c(0,0,'700/1300','1300ALL'),c(0,0,'1300/2600','2600ALL')],
+25:[null,c('1600','2400'),c('3200','4800','800/1600','1600ALL'),c('6400','9600','1600/3200','3200ALL')],
+30:[c('1000','1500','300/500','500ALL'),c('2000','2900','500/1000','1000ALL'),c('3900','5800','1000/2000','2000ALL'),K],
+40:[c('1300','2000','400/700','700ALL'),c('2600','3900','700/1300','1300ALL'),c('5200','7700','1300/2600','2600ALL'),M],
+50:[c('1600','2400','400/800','800ALL'),c('3200','4800','800/1600','1600ALL'),c('6400','9600','1600/3200','3200ALL'),M],
+60:[c('2000','2900','500/1000','1000ALL'),c('3900','5800','1000/2000','2000ALL'),K,M],
+70:[c('2300','3400','600/1200','1200ALL'),c('4500','6800','1200/2300','2300ALL'),M,M]
+};
+const MAN=[['満貫','5翻','8000','12000','2000/4000','4000ALL'],['跳満','6〜7翻','12000','18000','3000/6000','6000ALL'],['倍満','8〜10翻','16000','24000','4000/8000','8000ALL'],['3倍満','11〜12翻','24000','36000','6000/12000','12000ALL'],['数え役満','13翻〜','32000','48000','8000/16000','16000ALL']];
+let who=0;
+try{if(localStorage.getItem('mjWho')==='oya')who=1}catch(e){}
+const cell=(x,mode)=>{
+  const r=x&&x.r?x.r[who]:'',t=x&&x.t?x.t[who]:'';
+  if(!x||(mode==='r'&&!r)||(mode==='t'&&!t)||(!r&&!t))return '<td class="na">—</td>';
+  let h='';
+  if(mode!=='t')h+='<b>'+(r||'—')+'</b>';
+  if(mode!=='r')h+='<i>'+(t||'—')+'</i>';
+  const cls=[x.m?'mg':'',mode!=='both'?'solo':''].join(' ').trim();
+  return '<td class="'+cls+'">'+h+(x.m?'<em>満貫'+(x.k?'*':'')+'</em>':'')+'</td>';
+};
+const rows=list=>list.map(([lab,sub,fu,mode,cls])=>'<tr class="'+(cls||'')+'"><th>'+lab+(sub?'<small>'+sub+'</small>':'')+'</th>'+T[fu].map(x=>cell(x,mode)).join('')+'</tr>').join('');
+const $=i=>document.getElementById(i);
+function draw(){
+  $('ko').setAttribute('aria-pressed',who?'false':'true');
+  $('oya').setAttribute('aria-pressed',who?'true':'false');
+  $('lg').textContent=who?'親のツモは全員から同じ額（ALL）。':'子のツモは「子の払い/親の払い」。';
+  $('tMan').innerHTML=MAN.map(m=>'<tr><th>'+m[0]+'<small>'+m[1]+'</small></th><td><b>'+m[2+who]+'</b></td><td><b>'+m[4+who]+'</b></td></tr>').join('');
+  $('tChi').innerHTML=rows([['25符','',25,'both']]);
+  $('tPin').innerHTML=rows([['ツモ','20符',20,'t'],['ロン','30符',30,'r']]);
+  $('tMain').innerHTML=rows([
+    ['20符','ピンフツモ',20,'t'],
+    ['25符','チートイツ',25,'both'],
+    ['30符','鳴き・門前ツモ',30,'both','hot'],
+    ['40符','門前ロン',40,'both','hot'],
+    ['50符','',50,'both'],
+    ['60符','',60,'both'],
+    ['70符','',70,'both']
+  ]);
+}
+const set=v=>{who=v;try{localStorage.setItem('mjWho',v?'oya':'ko')}catch(e){}draw()};
+$('ko').addEventListener('click',()=>set(0));
+$('oya').addEventListener('click',()=>set(1));
+draw();
+}
+</script>
+</body>
+</html>

@@ -121,7 +121,7 @@ tbody th{white-space:normal}
 <button id="ko" type="button" aria-pressed="true">子</button>
 <button id="oya" type="button" aria-pressed="false">親</button>
 </div>
-<nav class="jump"><a href="#hyo">点数表</a><a href="#fu">符の数え方</a><a href="#man">満貫以上</a></nav>
+<nav class="jump"><a href="#fu">符の数え方</a><a href="#hyo">点数表</a><a href="#man">満貫以上</a></nav>
 </div></div>
 
 <main class="band"><div class="wrap">
@@ -164,13 +164,6 @@ tbody th{white-space:normal}
 </div>
 </div>
 
-<section class="blk" id="hyo">
-<h2>点数表（符 × 翻）</h2>
-<p class="legend">上の数字が<b>ロン</b>、下が<b>ツモ</b>。<span id="lg">子のツモは「子の払い/親の払い」。</span></p>
-<div class="scroll"><table><thead><tr><th>符</th><th>1翻</th><th>2翻</th><th>3翻</th><th>4翻</th></tr></thead><tbody id="tMain"></tbody></table></div>
-<p class="note">切り上げ満貫なしのルール。5翻以上は<a href="#man">満貫以上の表</a>へ。</p>
-</section>
-
 <section class="blk" id="fu">
 <h2>符の数え方</h2>
 <p class="legend">まずスタートの符を決める。たいていはそのまま点数表へ。</p>
@@ -210,6 +203,12 @@ tbody th{white-space:normal}
 </div>
 </section>
 
+<section class="blk" id="hyo">
+<h2>点数表（符 × 翻）</h2>
+<p class="legend">上の数字が<b>ロン</b>、下が<b>ツモ</b>。<span id="lg">子のツモは「子の払い/親の払い」。</span></p>
+<div class="scroll"><table><thead><tr><th>符</th><th>1翻</th><th>2翻</th><th>3翻</th><th>4翻</th></tr></thead><tbody id="tMain"></tbody></table></div>
+<p class="note">切り上げ満貫なしのルール。5翻以上は<a href="#man">満貫以上の表</a>へ。</p>
+</section>
 <div class="fn">
 <p>切り上げ満貫ありのルールなら、4翻30符と3翻60符は満貫（子 8000、親 12000）。</p>
 <p>連風牌の雀頭はルールによって2符のこともある。</p>

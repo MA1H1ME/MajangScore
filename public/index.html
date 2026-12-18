@@ -79,7 +79,7 @@ section.blk h2{font-size:26px;line-height:1.15;margin:0 0 6px}
 .grp h3+.r{border-top:0}
 .r span{font-weight:700}
 .r small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
-.r b{flex:none;font-size:22px;font-weight:900;color:var(--red)}
+.r b{flex:none;text-align:right;line-height:1.15;font-size:22px;font-weight:900;color:var(--red)}
 .r.z b{color:var(--mute)}
 .men th,.men td{white-space:normal}
 .men td{font-size:20px;font-weight:900;background:var(--bg)}
@@ -173,14 +173,19 @@ tbody th{white-space:normal}
 
 <section class="blk" id="fu">
 <h2>符の数え方</h2>
-<p class="legend">上から順に、当てはまるものだけ足していく。最後に切り上げ。</p>
+<p class="legend">まずスタートの符を決める。たいていはそのまま点数表へ。</p>
 
-<div class="grp"><h3>スタート</h3>
-<div class="r"><span>誰でも</span><b>20</b></div></div>
+<div class="grp"><h3>ここからスタート</h3>
+<div class="r"><span>鳴いている</span><b>30</b></div>
+<div class="r"><span>門前でツモ</span><b>30</b></div>
+<div class="r"><span>門前でロン<small>ピンフ以外</small></span><b>40</b></div>
+<div class="r"><span>チートイツ<small>いつでも固定</small></span><b>25</b></div>
+<div class="r"><span>ピンフ</span><b>ツモ20<br>ロン30</b></div>
+<p class="note">ピンフ以外の門前ロンは、待ちか刻子で最低2符つくから、20＋10＋2を切り上げて40符になる。ツモや鳴きも同じ理屈で30符に落ちる。</p></div>
 
-<div class="grp"><h3>あがり方</h3>
-<div class="r"><span>門前でロン</span><b>＋10</b></div>
-<div class="r"><span>ツモ<small>ピンフのツモは足さない</small></span><b>＋2</b></div></div>
+<div class="grp"><h3>上がるのはこんなとき</h3>
+<p class="note">ヤオ九牌の暗刻や槓子があって、面子・雀頭・待ちの符が合わせて8を超えそうなときだけ。20符から全部足して1の位を切り上げ、スタートより大きければそっちを使う。</p>
+<div class="r"><span>あがり方<small>門前ロン／ツモ（ピンフのツモは足さない）</small></span><b>＋10／＋2</b></div></div>
 
 <div class="grp"><h3>面子（刻子・槓子1つごと）</h3>
 <div class="scroll"><table class="men"><thead><tr><th></th><th>明刻<small>ポン</small></th><th>暗刻<small>自分で3枚</small></th><th>明槓<small>鳴いた槓</small></th><th>暗槓<small>自分で4枚</small></th></tr></thead>
@@ -190,23 +195,18 @@ tbody th{white-space:normal}
 </tbody></table></div>
 <p class="note">覚え方：2〜8の明刻が2符。暗刻なら×2、槓子なら×4、1・9・字牌なら×2。順子は0。ロンで完成した刻子は明刻あつかい。</p></div>
 
-<div class="grp"><h3>雀頭</h3>
-<div class="r"><span>役牌<small>三元牌・場風・自風</small></span><b>＋2</b></div>
-<div class="r"><span>連風牌<small>ダブ東など</small></span><b>＋4</b></div></div>
-
-<div class="grp"><h3>待ち</h3>
-<div class="r"><span>カンチャン・ペンチャン・単騎</span><b>＋2</b></div>
-<div class="r z"><span>両面・シャンポン</span><b>0</b></div></div>
-
-<div class="grp end"><h3>最後に</h3>
-<div class="r"><span>1の位を切り上げ<small>32→40、42→50</small></span><b>↑</b></div>
-<p class="note">鳴いていて足すものが何もないロン（20符）は30符にする。</p></div>
+<div class="grp end"><h3>雀頭と待ち</h3>
+<div class="r"><span>雀頭が役牌<small>三元牌・場風・自風</small></span><b>＋2</b></div>
+<div class="r"><span>雀頭が連風牌<small>ダブ東など</small></span><b>＋4</b></div>
+<div class="r"><span>カンチャン・ペンチャン・単騎待ち</span><b>＋2</b></div></div>
 
 <div class="ex">
 <p><b>例</b>門前ロン、中の暗刻、カンチャン待ち</p>
-<p class="sum">20 ＋ 10 ＋ 8 ＋ 2 ＝ <strong>40符</strong></p>
-<p><b>例</b>鳴いてツモ、5の明刻</p>
-<p class="sum">20 ＋ 2 ＋ 2 ＝ 24 → <strong>30符</strong></p>
+<p class="sum">足す符は 8＋2＝10 → スタートのまま <strong>40符</strong></p>
+<p><b>例</b>門前ツモ、9の暗刻、カンチャン待ち</p>
+<p class="sum">20＋2＋8＋2＝32 → <strong>40符</strong>（30から上がる）</p>
+<p><b>例</b>門前ロン、1の暗槓</p>
+<p class="sum">20＋10＋32＝62 → <strong>70符</strong></p>
 </div>
 </section>
 
